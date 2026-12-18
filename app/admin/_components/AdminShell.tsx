@@ -52,7 +52,7 @@ export default function AdminShell({
         <nav className={styles.nav} aria-label="Admin sections">
           {item('/admin', 'Overview', 'grid')}
           {item('/admin/home', 'Home page', 'home')}
-          {item('/admin/portfolio', 'Main portfolio', 'photo', portfolioCount)}
+          {item('/admin/portfolio', 'Extra photos', 'photo', portfolioCount)}
           {item('/admin/about', 'About page', 'user')}
           <p className={styles.navGroup}>Projects</p>
           {projects.map((p) => {

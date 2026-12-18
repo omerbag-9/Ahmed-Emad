@@ -286,7 +286,7 @@ export default function HomeEditor({ initial, sources }: { initial: HomeContent;
             })}
           </div>
         ) : (
-          <p className={styles.empty}>No photos yet. Add photos to a project or the main portfolio first.</p>
+          <p className={styles.empty}>No photos yet. Add photos to a project or to Extra photos first.</p>
         )}
       </section>
 

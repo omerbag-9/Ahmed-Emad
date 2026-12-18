@@ -18,18 +18,19 @@ const RAIL_KEY = 'ae-sidebar-rail';
 
 export default function PortfolioLayoutClient({
   places,
-  portfolioCount,
+  workCount,
   children,
 }: {
   places: SidebarPlace[];
-  portfolioCount: number;
+  /** Projects on the Work page (those with photos) */
+  workCount: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [rail, setRail] = useState(false);
-  /* Gallery routes fill the screen; About and Contact are pages that scroll */
-  const isGallery = pathname === '/portfolio' || pathname.startsWith('/portfolio/');
+  /* Project galleries fill the screen; Work (/portfolio), About and Contact are pages that scroll */
+  const isGallery = pathname.startsWith('/portfolio/');
 
   useEffect(() => {
     try {
@@ -53,7 +54,7 @@ export default function PortfolioLayoutClient({
       <div className={`${styles.layout} ${rail ? styles.layoutRail : ''}`}>
         <Sidebar
           places={places}
-          portfolioCount={portfolioCount}
+          workCount={workCount}
           mobileOpen={mobileOpen}
           onMobileOpenChange={setMobileOpen}
           rail={rail}

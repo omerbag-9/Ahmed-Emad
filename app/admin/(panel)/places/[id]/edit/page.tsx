@@ -18,7 +18,16 @@ export default async function EditPlacePage({ params }: { params: Promise<{ id: 
         location: place.location || '',
         brief: place.brief || '',
         description: place.description || '',
-        photos: sortPhotosByOrder(place.photos).map(({ id: pid, src, thumbnail, alt }) => ({ id: pid, src, thumbnail, alt })),
+        desktopCoverId: place.desktopCoverId || '',
+        phoneCoverId: place.phoneCoverId || '',
+        photos: sortPhotosByOrder(place.photos).map(({ id: pid, src, thumbnail, alt, width, height }) => ({
+          id: pid,
+          src,
+          thumbnail,
+          alt,
+          width,
+          height,
+        })),
       }}
     />
   );

@@ -76,7 +76,7 @@ export default function LoginForm({ photo }: { photo?: { src: string; width: num
             <span className={styles.lockupTag}>PHOTOGRAPHS</span>
           </Link>
           <h1 className={styles.title}>Sign in to admin</h1>
-          <p className={styles.sub}>Manage projects, the main portfolio and the about page.</p>
+          <p className={styles.sub}>Manage projects, the home page and the about page.</p>
 
           <div className={styles.field}>
             <label htmlFor="login-username">Username</label>

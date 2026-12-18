@@ -2,7 +2,7 @@ import { getPlacesForRender, placesWithSortedPhotos } from './data';
 import { getPortfolioGalleryPhotos } from './portfolio';
 import { loadHomeStore, saveHomeStore } from './siteDataStore';
 
-/** `placeId` is a project id, or PORTFOLIO_SOURCE for a photo from the main portfolio. */
+/** `placeId` is a project id, or PORTFOLIO_SOURCE for one of the extra photos (admin: Extra photos). */
 export type HomeSlideRef = { placeId: string; photoId: string };
 
 export type HomeContent = {

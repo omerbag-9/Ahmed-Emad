@@ -4,7 +4,7 @@ import styles from './GallerySkeleton.module.css';
 const PATTERN = [0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0];
 
 /**
- * Gallery loading state (app/(site)/portfolio/loading.tsx): the title bar and the two-row grid in
+ * Gallery loading state (app/(site)/portfolio/[slug]/loading.tsx): the title bar and the two-row grid in
  * flat tone, pulsing left to right. The sidebar stays, so only the gallery waits.
  */
 export default function GallerySkeleton() {

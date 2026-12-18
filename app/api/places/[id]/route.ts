@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getPlaceById, updatePlace, deletePlace, placesWithSortedPhotos } from '@/lib/data';
+import { getPlaceById, updatePlace, deletePlace, placesWithSortedPhotos, type PlaceUpdates } from '@/lib/data';
 import { isAuthenticated } from '@/lib/auth';
 import { revalidateAfterPlacesChange } from '@/lib/revalidatePublic';
 
@@ -29,7 +29,23 @@ export async function PUT(
 
   const { id } = await params;
   try {
-    const updates = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
+    /* Only these fields can change here; a wrong type is a bad request, not a silent skip */
+    const updates: PlaceUpdates = {};
+    for (const key of ['name', 'brief', 'description', 'location'] as const) {
+      if (body[key] === undefined) continue;
+      if (typeof body[key] !== 'string') {
+        return NextResponse.json({ error: `${key} must be text` }, { status: 400 });
+      }
+      updates[key] = body[key];
+    }
+    for (const key of ['desktopCoverId', 'phoneCoverId'] as const) {
+      if (body[key] === undefined) continue;
+      if (body[key] !== null && typeof body[key] !== 'string') {
+        return NextResponse.json({ error: `${key} must be a photo id or null` }, { status: 400 });
+      }
+      updates[key] = body[key];
+    }
     const place = await updatePlace(id, updates);
     if (!place) {
       return NextResponse.json({ error: 'Place not found' }, { status: 404 });

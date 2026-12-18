@@ -117,7 +117,7 @@ export default function AdminDashboard({
           <h1 className={styles.title}>Overview</h1>
           <p className={styles.sub}>
             {projects.length} project{projects.length === 1 ? '' : 's'} in the sidebar, {plural(total)} across them, and{' '}
-            {portfolioCount} on the main portfolio.
+            {portfolioCount} extra photo{portfolioCount === 1 ? '' : 's'}.
           </p>
         </div>
         <div className={styles.actions}>
@@ -138,7 +138,7 @@ export default function AdminDashboard({
             <h2 className={styles.panelTitle} id="projects-title">
               Projects
             </h2>
-            <p className={styles.panelNote}>Order here is the order in the site sidebar</p>
+            <p className={styles.panelNote}>Order here is the order in the sidebar and on the Work page</p>
           </div>
           {projects.length ? (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -178,7 +178,7 @@ export default function AdminDashboard({
           <section className={styles.panel} aria-labelledby="portfolio-title">
             <div className={styles.panelHead}>
               <h2 className={styles.panelTitle} id="portfolio-title">
-                Main portfolio
+                Extra photos
               </h2>
               <p className={styles.panelNote}>{plural(portfolioCount)}</p>
             </div>
@@ -190,9 +190,9 @@ export default function AdminDashboard({
                 ))}
               </div>
             ) : null}
-            <p className={styles.hint}>Its own selection and order, separate from the projects.</p>
+            <p className={styles.hint}>Photos that belong to no project, to use as home page backgrounds. The Work page lists projects only.</p>
             <Link className={styles.btn} href="/admin/portfolio" style={{ marginTop: 14 }}>
-              Manage main portfolio
+              Manage extra photos
             </Link>
           </section>
 
