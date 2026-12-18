@@ -16,6 +16,8 @@ type Details = { name: string; location: string; brief: string; description: str
 type PlaceData = Details & {
   id: string;
   slug: string;
+  /** First on the Work page, so a wide banner on desktop */
+  workLead: boolean;
   /** Work page covers; '' = automatic */
   desktopCoverId: string;
   phoneCoverId: string;
@@ -227,6 +229,7 @@ export default function ProjectEditor({ place }: { place: PlaceData }) {
             name={form.name.trim()}
             location={form.location}
             photos={place.photos}
+            lead={place.workLead}
             covers={covers}
             onChange={setCovers}
           />

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Icon from '@/components/Icon';
 import { cloudinaryWidth } from '@/lib/cloudinaryImage';
-import { fitsScreen, pickWorkCover, pickWorkPreviews, type WorkScreen } from '@/lib/work';
+import { fitsScreen, pickWorkCover, type WorkScreen } from '@/lib/work';
 import styles from '../../../../_components/admin.module.css';
 import screens from '../../../home/home-editor.module.css';
 import css from './work-cover.module.css';
@@ -17,14 +17,14 @@ const SCREENS: Record<WorkScreen, { label: string; icon: 'monitor' | 'mobile'; f
     label: 'Desktop',
     icon: 'monitor',
     fitTag: 'Wide',
-    fits: 'Desktop cards are wide and short, so a wide photo fills them best.',
+    fits: 'Desktop cards are wide (3:2, and 16:7 for the first project), so a wide photo fills them best.',
     auto: 'the first wide photo',
   },
   phone: {
     label: 'Phone',
     icon: 'mobile',
     fitTag: 'Tall',
-    fits: 'Phone cards are tall (4:5), so a tall photo fills them best.',
+    fits: 'Phone cards are tall (4:5) with the name over the photo, so a tall photo fills them best.',
     auto: 'the first tall photo',
   },
 };
@@ -37,12 +37,15 @@ export default function WorkCoverPanel({
   name,
   location,
   photos,
+  lead,
   covers,
   onChange,
 }: {
   name: string;
   location: string;
   photos: CoverPhoto[];
+  /** First on the Work page: a wide banner on desktop */
+  lead: boolean;
   covers: Covers;
   onChange: (next: Covers) => void;
 }) {
@@ -75,7 +78,7 @@ export default function WorkCoverPanel({
             ))}
           </div>
 
-          {shown ? <Preview screen={screen} name={name} location={location} photos={photos} cover={shown} /> : null}
+          {shown ? <Preview screen={screen} name={name} location={location} count={photos.length} cover={shown} lead={lead} /> : null}
 
           <p className={styles.hint}>
             {chosen ? (
@@ -124,60 +127,56 @@ export default function WorkCoverPanel({
   );
 }
 
-/** A small copy of the card as the Work page draws it on that screen. Keyed by photo so a new pick never shows the old one while it loads. */
+/**
+ * A small copy of the card as the Work page draws it on that screen. Keyed by photo so a new pick
+ * never shows the old one while it loads.
+ */
 function Preview({
   screen,
   name,
   location,
-  photos,
+  count,
   cover,
+  lead,
 }: {
   screen: WorkScreen;
   name: string;
   location: string;
-  photos: CoverPhoto[];
+  count: number;
   cover: CoverPhoto;
+  lead: boolean;
 }) {
-  const count = `${photos.length} photo${photos.length === 1 ? '' : 's'}`;
+  const photos = `${count} photo${count === 1 ? '' : 's'}`;
   const where = location.trim();
   if (screen === 'phone') {
     return (
       <figure className={css.phone} aria-label="Preview on a phone">
-        <div className={css.phoneMedia}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary preview */}
-          <img key={cover.id} src={cloudinaryWidth(cover.src, 640)} alt="" draggable={false} />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary preview */}
+        <img key={cover.id} className={css.phoneCover} src={cloudinaryWidth(cover.src, 640)} alt="" draggable={false} />
+        <span className={css.phoneScrim} aria-hidden />
         <figcaption className={css.phoneInfo}>
           <span className={css.phoneName}>{name || 'Project name'}</span>
-          <span className={css.phoneCount}>{count}</span>
-          {where ? <span className={css.phoneWhere}>{where}</span> : null}
+          <span className={css.phoneWhere}>{where}</span>
+          <span className={css.phoneCount}>
+            {photos}
+            <Icon name="arrow-right" size={12} />
+          </span>
         </figcaption>
       </figure>
     );
   }
   return (
-    <figure className={css.desk} aria-label="Preview on desktop">
-      {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary preview */}
-      <img key={cover.id} className={css.deskCover} src={cloudinaryWidth(cover.src, 1080)} alt="" draggable={false} />
-      <span className={css.deskScrim} aria-hidden />
+    <figure className={`${css.desk} ${lead ? css.deskLead : ''}`} aria-label="Preview on desktop">
+      <div className={css.deskMedia}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary preview */}
+        <img key={cover.id} src={cloudinaryWidth(cover.src, 1080)} alt="" draggable={false} />
+      </div>
       <figcaption className={css.deskInfo}>
-        <span className={css.deskText}>
-          <span className={css.deskName}>{name || 'Project name'}</span>
-          {where ? <span className={css.deskWhere}>{where}</span> : null}
-        </span>
-        <span className={css.deskMeta}>
-          <span className={css.deskThumbs} aria-hidden>
-            {pickWorkPreviews(photos, cover.id).map((p) => (
-              // eslint-disable-next-line @next/next/no-img-element -- Cloudinary thumbnail
-              <img key={p.id} src={p.thumbnail || p.src} alt="" draggable={false} />
-            ))}
-          </span>
-          <span className={css.deskPill}>
-            {count}
-            <Icon name="arrow-right" size={12} />
-          </span>
-        </span>
+        <span className={css.deskName}>{name || 'Project name'}</span>
+        <span className={css.deskCount}>{photos}</span>
+        {where ? <span className={css.deskWhere}>{where}</span> : null}
       </figcaption>
+      {lead ? <p className={css.deskNote}>First project, so it is the wide banner at the top on desktop.</p> : null}
     </figure>
   );
 }
