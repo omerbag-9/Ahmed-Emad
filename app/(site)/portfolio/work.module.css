@@ -1,0 +1,382 @@
+/*
+ * Work page (/portfolio). One markup, two layouts:
+ * - Desktop (above 900px), layout B: the first project as a full-width 16:7 banner, the rest as
+ *   3:2 cards two per row, each with its name, location and photo count under the photo.
+ * - Phones and tablets (900px and below, where the sidebar becomes the top bar), layout A: tall 4:5
+ *   covers with the name over the photo on a dark fade; two columns once there is room for them.
+ */
+
+.wrap {
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px 48px;
+}
+
+/* Same title bar as the project galleries */
+.bar {
+  flex: 0 0 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.note {
+  min-width: 0;
+  font-size: 15px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.count {
+  font-size: 14px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* At most two cards per row: one below a 792px main column */
+.list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(380px, calc((100% - 32px) / 2)), 1fr));
+  gap: 48px 32px;
+}
+
+.item {
+  min-width: 0;
+}
+
+.lead {
+  grid-column: 1 / -1;
+}
+
+/* Layout B card: the photo, then the text under it */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--text-primary);
+}
+
+.lead .card {
+  gap: 18px;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--bg-raise);
+}
+
+/* The banner stays a banner on tall-and-wide screens */
+.lead .media {
+  aspect-ratio: 16 / 7;
+  max-height: 70vh;
+}
+
+/* A tiny blurred copy of the cover shows until the photo itself has loaded */
+.media::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  background: var(--ph-d) center / cover no-repeat;
+  filter: blur(16px);
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transition: transform var(--t-picture) var(--ease-out);
+}
+
+/* Only phones put text over the photo */
+.scrim {
+  display: none;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name photos'
+    'where where';
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 4px;
+}
+
+.name {
+  grid-area: name;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.num {
+  margin-right: 10px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  color: var(--text-muted);
+}
+
+.where {
+  grid-area: where;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.photos {
+  grid-area: photos;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--t-hover) ease;
+}
+
+.arrow {
+  display: none;
+  transition: transform var(--t-ui) var(--ease-out);
+}
+
+/* The banner: number over a larger name on the left, place and count on the right */
+.lead .info {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'name where photos';
+  align-items: end;
+  column-gap: 20px;
+}
+
+.lead .name {
+  font-size: clamp(28px, 2.6vw, 34px);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.lead .num {
+  display: block;
+  margin: 0 0 4px;
+}
+
+.lead .where {
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.lead .photos {
+  font-size: 15px;
+  color: var(--text-primary);
+}
+
+.lead .arrow {
+  display: block;
+}
+
+@media (hover: hover) {
+  .card:hover .cover {
+    transform: scale(1.03);
+  }
+
+  .card:hover .photos {
+    color: var(--text-primary);
+  }
+
+  .card:hover .arrow {
+    transform: translateX(5px);
+  }
+}
+
+.card:focus-visible .cover {
+  transform: scale(1.03);
+}
+
+.empty {
+  padding: 48px 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover .cover,
+  .card:focus-visible .cover {
+    transform: none;
+  }
+}
+
+/* Narrow desktop windows: the banner's place and count go under the name */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .lead .info {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name name'
+      'where photos';
+    align-items: baseline;
+    row-gap: 8px;
+  }
+}
+
+/* Layout A: phones and tablets */
+@media (max-width: 900px) {
+  .wrap {
+    padding: 0 16px 32px;
+  }
+
+  .note {
+    display: none;
+  }
+
+  .list {
+    margin-top: 0;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 12px;
+  }
+
+  .lead {
+    grid-column: auto;
+  }
+
+  .card,
+  .lead .card {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .media,
+  .lead .media {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    max-height: none;
+  }
+
+  .media::before {
+    background-image: var(--ph-m);
+  }
+
+  /* Keeps the name readable on bright photos */
+  .scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.6) 28%, rgba(0, 0, 0, 0) 58%);
+  }
+
+  .info,
+  .lead .info {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name name'
+      'where photos';
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 10px;
+  }
+
+  .name,
+  .lead .name {
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .num,
+  .lead .num {
+    display: block;
+    margin: 0 0 4px;
+    color: #d0d0d0;
+  }
+
+  .where,
+  .lead .where {
+    font-size: 14px;
+    color: #d0d0d0;
+  }
+
+  .photos,
+  .lead .photos {
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+
+  .arrow {
+    display: block;
+  }
+}
+
+/* Loading state (loading.tsx): the same layout in flat tone, pulsing */
+@keyframes pulse {
+  0%,
+  100% {
+    background-color: #131313;
+  }
+  50% {
+    background-color: #1b1b1b;
+  }
+}
+
+.skelTitle {
+  width: 64px;
+  height: 20px;
+  background: var(--bg-raise);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.skelCount {
+  width: 80px;
+  height: 14px;
+  background: var(--bg-raise);
+}
+
+.skelCard .media {
+  animation: pulse 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--k) * 140ms);
+}
+
+.skelLine {
+  height: 20px;
+  width: 40%;
+  background: var(--bg-raise);
+}
+
+@media (max-width: 900px) {
+  .skelLine {
+    display: none;
+  }
+}

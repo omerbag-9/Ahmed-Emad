@@ -60,19 +60,22 @@ export default function PortfolioGalleryAdmin({ initialPhotos }: { initialPhotos
       </Link>
       <div className={styles.head}>
         <div>
-          <h1 className={styles.title}>Main portfolio</h1>
-          <p className={styles.sub}>The photographs on /portfolio, in this order. Separate from each project’s own gallery.</p>
+          <h1 className={styles.title}>Extra photos</h1>
+          <p className={styles.sub}>
+            Photos that belong to no project, to use as home page backgrounds. The Work page (/portfolio) lists your
+            projects, so these are not shown there.
+          </p>
         </div>
         <div className={styles.actions}>
-          <Link className={styles.btn} href="/portfolio">
-            <Icon name="external" size={16} />
-            View on site
+          <Link className={styles.btn} href="/admin/home">
+            <Icon name="home" size={16} />
+            Home page photos
           </Link>
         </div>
       </div>
       <PhotoManager
         title="Photographs"
-        hint="The first two rows are what visitors see before scrolling."
+        hint="The home page editor offers them in this order."
         initialPhotos={initialPhotos}
         saveOrder={saveOrder}
         deletePhoto={deletePhoto}

@@ -75,7 +75,7 @@ function SortablePhoto({
 }
 
 /**
- * Photo grid for a project or the main portfolio. Order and deletes are saved at once (as before);
+ * Photo grid for a project or the extra photos. Order and deletes are saved at once (as before);
  * a delete waits 5 seconds so it can be undone. Dropped files upload straight away, one at a time,
  * each with its own status.
  */

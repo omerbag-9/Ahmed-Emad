@@ -319,6 +319,11 @@
   align-items: start;
 }
 
+/* A column of panels inside .editor (project details, then its Work page cover) */
+.stack {
+  min-width: 0;
+}
+
 .empty {
   padding: 32px 16px;
   text-align: center;

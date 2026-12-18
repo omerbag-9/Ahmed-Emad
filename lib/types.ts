@@ -20,6 +20,10 @@ export interface Place {
   brief: string;
   description: string;
   coverImage: string;
+  /** Work page (/portfolio) cover on desktop: a photo id from `photos`. Unset = automatic (first wide photo). */
+  desktopCoverId?: string;
+  /** Work page cover on phones: a photo id from `photos`. Unset = automatic (first tall photo). */
+  phoneCoverId?: string;
   photos: Photo[];
   createdAt: string;
   updatedAt: string;

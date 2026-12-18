@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Portfolio',
+  title: 'Work',
   description:
-    'Browse the full architectural photography portfolio by Ahmed Emad — cultural spaces, residences, hospitality, restaurants, and workspaces.',
+    'Every project photographed by Ahmed Emad: architecture, interiors, hospitality, and workspaces. Open a project to see all of its photographs.',
   openGraph: {
-    title: 'Portfolio | Ahmed Emad Photographs',
-    description: 'Architectural photography portfolio showcasing stunning spaces and design projects.',
+    title: 'Work | Ahmed Emad Photographs',
+    description: 'Architectural photography by Ahmed Emad, project by project.',
   },
 };
 

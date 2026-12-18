@@ -1,10 +1,8 @@
 import { getPlacesForRender, placesWithSortedPhotos } from '@/lib/data';
-import { getPortfolioGalleryPhotos } from '@/lib/portfolio';
 import PortfolioLayoutClient, { type SidebarPlace } from './PortfolioLayoutClient';
 
 export default async function PortfolioShell({ children }: { children: React.ReactNode }) {
-  const [rawPlaces, portfolio] = await Promise.all([getPlacesForRender(), getPortfolioGalleryPhotos()]);
-  const places = placesWithSortedPhotos(rawPlaces);
+  const places = placesWithSortedPhotos(await getPlacesForRender());
 
   const sidebarPlaces: SidebarPlace[] = places.map((p) => ({
     id: p.id,
@@ -16,7 +14,7 @@ export default async function PortfolioShell({ children }: { children: React.Rea
   }));
 
   return (
-    <PortfolioLayoutClient places={sidebarPlaces} portfolioCount={portfolio.length}>
+    <PortfolioLayoutClient places={sidebarPlaces} workCount={places.filter((p) => p.photos.length > 0).length}>
       {children}
     </PortfolioLayoutClient>
   );

@@ -10,9 +10,19 @@ import PhotoManager, { type AdminPhoto } from '../../../../_components/PhotoMana
 import SaveBar from '../../../../_components/SaveBar';
 import { useConfirm } from '../../../../_components/useConfirm';
 import styles from '../../../../_components/admin.module.css';
+import WorkCoverPanel, { type CoverPhoto, type Covers } from './work-cover';
 
 type Details = { name: string; location: string; brief: string; description: string };
-type PlaceData = Details & { id: string; slug: string; photos: AdminPhoto[] };
+type PlaceData = Details & {
+  id: string;
+  slug: string;
+  /** First on the Work page, so a wide banner on desktop */
+  workLead: boolean;
+  /** Work page covers; '' = automatic */
+  desktopCoverId: string;
+  phoneCoverId: string;
+  photos: (AdminPhoto & CoverPhoto)[];
+};
 
 const BRIEF_MAX = 160;
 
@@ -31,11 +41,14 @@ export default function ProjectEditor({ place }: { place: PlaceData }) {
     description: place.description,
   });
   const [form, setForm] = useState<Details>(saved);
+  const [savedCovers, setSavedCovers] = useState<Covers>({ desktop: place.desktopCoverId, phone: place.phoneCoverId });
+  const [covers, setCovers] = useState<Covers>(savedCovers);
   const [saving, setSaving] = useState(false);
   const [nameError, setNameError] = useState('');
   const [photoCount, setPhotoCount] = useState(place.photos.length);
 
-  const dirty = (Object.keys(form) as (keyof Details)[]).some((k) => form[k] !== saved[k]);
+  const coversDirty = covers.desktop !== savedCovers.desktop || covers.phone !== savedCovers.phone;
+  const dirty = coversDirty || (Object.keys(form) as (keyof Details)[]).some((k) => form[k] !== saved[k]);
   const set = (k: keyof Details) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setForm((f) => ({ ...f, [k]: e.target.value }));
     if (k === 'name') setNameError('');
@@ -52,10 +65,17 @@ export default function ProjectEditor({ place }: { place: PlaceData }) {
       const res = await fetch(`/api/places/${place.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, name: form.name.trim(), location: form.location.trim() }),
+        body: JSON.stringify({
+          ...form,
+          name: form.name.trim(),
+          location: form.location.trim(),
+          /* Only when changed, so a save here never undoes a cover set in another tab */
+          ...(coversDirty ? { desktopCoverId: covers.desktop || null, phoneCoverId: covers.phone || null } : {}),
+        }),
       });
       if (!res.ok) throw new Error(await errorText(res, 'Could not save.'));
       setSaved(form);
+      setSavedCovers(covers);
       toast('Saved');
       router.refresh();
     } catch (e) {
@@ -150,63 +170,74 @@ export default function ProjectEditor({ place }: { place: PlaceData }) {
       </div>
 
       <div className={styles.editor}>
-        <form
-          className={styles.panel}
-          aria-label="Project details"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void save();
-          }}
-        >
-          <div className={styles.panelHead}>
-            <h2 className={styles.panelTitle}>Details</h2>
-          </div>
-          <div className={styles.field} data-error={nameError ? 'true' : undefined}>
-            <label htmlFor="project-name">Name</label>
-            <input id="project-name" className={styles.input} value={form.name} onChange={set('name')} autoComplete="off" />
-            <span className={styles.address}>
-              Address: /portfolio/<b>{place.slug}</b> · stays the same when you rename, so shared links keep working
-            </span>
-            {nameError ? <span className={styles.error}>{nameError}</span> : null}
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="project-location">Location</label>
-            <input
-              id="project-location"
-              className={styles.input}
-              value={form.location}
-              onChange={set('location')}
-              placeholder="District, city"
-            />
-            <span className={styles.help}>Shown under the name in the sidebar and the title bar.</span>
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="project-brief">
-              Brief
-              <span>
-                {form.brief.length} / {BRIEF_MAX}
+        <div className={styles.stack}>
+          <form
+            className={styles.panel}
+            aria-label="Project details"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void save();
+            }}
+          >
+            <div className={styles.panelHead}>
+              <h2 className={styles.panelTitle}>Details</h2>
+            </div>
+            <div className={styles.field} data-error={nameError ? 'true' : undefined}>
+              <label htmlFor="project-name">Name</label>
+              <input id="project-name" className={styles.input} value={form.name} onChange={set('name')} autoComplete="off" />
+              <span className={styles.address}>
+                Address: /portfolio/<b>{place.slug}</b> · stays the same when you rename, so shared links keep working
               </span>
-            </label>
-            <textarea
-              id="project-brief"
-              className={styles.input}
-              value={form.brief}
-              onChange={set('brief')}
-              maxLength={BRIEF_MAX}
-              style={{ minHeight: 90 }}
-              placeholder="One or two sentences. Used as the description in search results."
-            />
-          </div>
-          <div className={styles.field} style={{ marginBottom: 0 }}>
-            <label htmlFor="project-description">Description</label>
-            <textarea id="project-description" className={styles.input} value={form.description} onChange={set('description')} />
-            <span className={styles.help}>Kept with the project; not shown on the site yet.</span>
-          </div>
-        </form>
+              {nameError ? <span className={styles.error}>{nameError}</span> : null}
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="project-location">Location</label>
+              <input
+                id="project-location"
+                className={styles.input}
+                value={form.location}
+                onChange={set('location')}
+                placeholder="District, city"
+              />
+              <span className={styles.help}>Shown under the name in the sidebar, the title bar and the Work page.</span>
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="project-brief">
+                Brief
+                <span>
+                  {form.brief.length} / {BRIEF_MAX}
+                </span>
+              </label>
+              <textarea
+                id="project-brief"
+                className={styles.input}
+                value={form.brief}
+                onChange={set('brief')}
+                maxLength={BRIEF_MAX}
+                style={{ minHeight: 90 }}
+                placeholder="One or two sentences. Used as the description in search results."
+              />
+            </div>
+            <div className={styles.field} style={{ marginBottom: 0 }}>
+              <label htmlFor="project-description">Description</label>
+              <textarea id="project-description" className={styles.input} value={form.description} onChange={set('description')} />
+              <span className={styles.help}>Kept with the project; not shown on the site yet.</span>
+            </div>
+          </form>
+
+          <WorkCoverPanel
+            name={form.name.trim()}
+            location={form.location}
+            photos={place.photos}
+            lead={place.workLead}
+            covers={covers}
+            onChange={setCovers}
+          />
+        </div>
 
         <PhotoManager
           title="Photographs"
-          hint="The first photograph is the cover in the sidebar preview and on the overview."
+          hint="The first photograph is the cover in the sidebar preview and on the overview. The Work page has its own cover, set under Details."
           coverLabel="Cover"
           initialPhotos={place.photos}
           saveOrder={saveOrder}
@@ -216,7 +247,15 @@ export default function ProjectEditor({ place }: { place: PlaceData }) {
         />
       </div>
 
-      <SaveBar dirty={dirty} saving={saving} onSave={save} onDiscard={() => setForm(saved)} />
+      <SaveBar
+        dirty={dirty}
+        saving={saving}
+        onSave={save}
+        onDiscard={() => {
+          setForm(saved);
+          setCovers(savedCovers);
+        }}
+      />
       {dialog}
     </>
   );

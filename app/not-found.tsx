@@ -18,7 +18,7 @@ export default async function NotFound() {
           {places.length ? ' These are on the site now:' : ''}
         </p>
         <Link href="/portfolio" className={styles.button}>
-          Go to portfolio
+          See all work
           <Icon name="arrow-right" size={16} />
         </Link>
       </div>

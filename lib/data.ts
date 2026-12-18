@@ -63,13 +63,25 @@ export async function createPlace(
   return place;
 }
 
-export async function updatePlace(
-  id: string,
-  updates: Partial<Pick<Place, 'name' | 'brief' | 'description' | 'location'>>
-): Promise<Place | null> {
+export type PlaceUpdates = Partial<Pick<Place, 'name' | 'brief' | 'description' | 'location'>> & {
+  /** A photo id of this project, or null / '' to go back to the automatic choice */
+  desktopCoverId?: string | null;
+  phoneCoverId?: string | null;
+};
+
+export async function updatePlace(id: string, updates: PlaceUpdates): Promise<Place | null> {
   const data = await readData();
   const index = data.places.findIndex(p => p.id === id);
   if (index === -1) return null;
+
+  const place = data.places[index];
+  for (const key of ['desktopCoverId', 'phoneCoverId'] as const) {
+    const value = updates[key];
+    if (value === undefined) continue;
+    /* An id that is not one of this project's photos (deleted meanwhile) falls back to automatic */
+    if (value && place.photos.some((p) => p.id === value)) place[key] = value;
+    else delete place[key];
+  }
 
   if (updates.name) {
     data.places[index].name = updates.name;
@@ -151,6 +163,9 @@ export async function deletePhoto(placeId: string, photoId: string): Promise<boo
   if (data.places[placeIndex].coverImage === photo.thumbnail) {
     data.places[placeIndex].coverImage = data.places[placeIndex].photos[0]?.thumbnail || '';
   }
+  /* A chosen Work page cover that is deleted goes back to the automatic choice */
+  if (data.places[placeIndex].desktopCoverId === photoId) delete data.places[placeIndex].desktopCoverId;
+  if (data.places[placeIndex].phoneCoverId === photoId) delete data.places[placeIndex].phoneCoverId;
 
   data.places[placeIndex].updatedAt = new Date().toISOString();
   await writeData(data);

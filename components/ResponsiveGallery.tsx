@@ -23,7 +23,7 @@ interface Photo {
 
 interface ResponsiveGalleryProps {
   photos: Photo[];
-  /** Title in the bar: the project name, or "Portfolio" on the main gallery */
+  /** Title in the bar: the project name */
   title: string;
   /** Project location, shown beside the title */
   location?: string;

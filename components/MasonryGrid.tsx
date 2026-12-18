@@ -32,7 +32,7 @@ export type NextProject = {
   name: string;
   location?: string;
   cover: string;
-  /** "Next project" on a project page, "Start with a project" on the main portfolio */
+  /** The tile label, e.g. "Next project" */
   label: string;
 };
 

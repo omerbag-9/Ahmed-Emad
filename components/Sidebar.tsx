@@ -21,7 +21,8 @@ interface Place {
 
 interface SidebarProps {
   places: Place[];
-  portfolioCount: number;
+  /** Projects on the Work page, shown beside its link */
+  workCount: number;
   mobileOpen: boolean;
   onMobileOpenChange: (open: boolean) => void;
   /** Desktop: collapsed to a narrow rail */
@@ -47,7 +48,7 @@ function Lockup({ mobile = false }: { mobile?: boolean }) {
 
 export default function Sidebar({
   places,
-  portfolioCount,
+  workCount,
   mobileOpen,
   onMobileOpenChange,
   rail,
@@ -209,7 +210,7 @@ export default function Sidebar({
           <div className={styles.scroll} ref={scrollRef}>
             <span className={styles.marker} ref={hlRef} data-on="false" aria-hidden />
             <nav className={styles.nav} aria-label="Main">
-              {navLink('/portfolio', 'Portfolio', 0, portfolioCount)}
+              {navLink('/portfolio', 'Work', 0, workCount)}
               {navLink('/about', 'About', 1)}
               {navLink('/contact', 'Contact', 2)}
             </nav>

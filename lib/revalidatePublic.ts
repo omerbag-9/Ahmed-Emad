@@ -7,7 +7,7 @@ export function revalidateAfterPlacesChange(): void {
   revalidatePath('/contact', 'layout');
 }
 
-/** Main /portfolio grid (GET /api/portfolio) */
+/** Extra photos (/api/portfolio). The Work page no longer shows them; the home page and share pages render per request. */
 export function revalidateAfterPortfolioGalleryChange(): void {
   revalidatePath('/portfolio', 'page');
 }

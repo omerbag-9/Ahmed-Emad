@@ -21,7 +21,7 @@ export default async function AdminHomePage() {
   });
   const sources: PhotoSource[] = [
     ...placesWithSortedPhotos(places).map((p) => ({ id: p.id, name: p.name, photos: p.photos.map(toPhoto) })),
-    { id: PORTFOLIO_SOURCE, name: 'Main portfolio', photos: portfolio.map(toPhoto) },
+    { id: PORTFOLIO_SOURCE, name: 'Extra photos', photos: portfolio.map(toPhoto) },
   ].filter((s) => s.photos.length);
 
   return <HomeEditor initial={content} sources={sources} />;

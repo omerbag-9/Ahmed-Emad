@@ -72,7 +72,7 @@ export default function HomeHero({ desktop, mobile, lede }: { desktop: HomeSlide
       <div className={styles.scrim} aria-hidden />
 
       <nav className={styles.nav} aria-label="Main">
-        <Link href="/portfolio">Portfolio</Link>
+        <Link href="/portfolio">Work</Link>
         <Link href="/about">About</Link>
         <Link href="/contact">Contact</Link>
       </nav>
@@ -91,7 +91,7 @@ export default function HomeHero({ desktop, mobile, lede }: { desktop: HomeSlide
           <Reveal step={2} className={styles.cta}>
             <Magnet strength={0.25}>
               <Link href="/portfolio" className={styles.button}>
-                View portfolio
+                View work
                 <Icon name="arrow-right" size={16} />
               </Link>
             </Magnet>
@@ -100,7 +100,7 @@ export default function HomeHero({ desktop, mobile, lede }: { desktop: HomeSlide
 
         {slide ? (
           <Reveal step={3} className={styles.caption}>
-            {/* Main-portfolio photos belong to no project, so they have no caption */}
+            {/* Extra photos belong to no project, so they have no caption */}
             {slide.slug ? (
               <p key={slide.src} className={styles.captionText}>
                 <Link href={`/portfolio/${slide.slug}`}>{slide.name}</Link>

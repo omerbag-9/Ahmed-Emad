@@ -24,9 +24,10 @@ async function findPhoto(id: string): Promise<Found | null> {
   if (portfolioPhoto) {
     return {
       photo: portfolioPhoto,
-      title: 'Portfolio',
-      meta: 'Main portfolio',
-      back: { href: '/portfolio', label: 'View the portfolio' },
+      /* A photo from the admin's extra-photos set: it belongs to no project */
+      title: 'Selected work',
+      meta: '',
+      back: { href: '/portfolio', label: 'See all work' },
     };
   }
   for (const place of await getPlaces()) {
@@ -51,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { photo, title } = found;
   return {
     title: { absolute: `${title} — Ahmed Emad Photographs` },
-    description: `Architectural photography${title !== 'Portfolio' ? ` of ${title}` : ''} by Ahmed Emad`,
+    description: `Architectural photography${title !== 'Selected work' ? ` of ${title}` : ''} by Ahmed Emad`,
     openGraph: {
       title: `${title} — Ahmed Emad Photographs`,
       description: 'Architectural photography by Ahmed Emad',
